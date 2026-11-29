@@ -11,6 +11,8 @@ import { cn } from "@/lib/utils";
 type PublicApplyActionProps = {
   tuitionId: string;
   tuitionTitle: string;
+  /** Where to send guests after sign-in. Defaults to the public catalog. */
+  redirectTo?: string;
 };
 
 /**
@@ -20,6 +22,7 @@ type PublicApplyActionProps = {
 export function PublicApplyAction({
   tuitionId,
   tuitionTitle,
+  redirectTo = "/tuitions",
 }: PublicApplyActionProps) {
   const { data: session, isPending } = authClient.useSession();
   const role = (session?.user as { role?: string } | undefined)?.role;
@@ -36,7 +39,7 @@ export function PublicApplyAction({
   if (!session) {
     return (
       <Link
-        href={`/sign-in?next=${encodeURIComponent("/tuitions")}`}
+        href={`/sign-in?next=${encodeURIComponent(redirectTo)}`}
         className={cn(
           buttonVariants({ size: "lg" }),
           "w-full sm:w-auto"

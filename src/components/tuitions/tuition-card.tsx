@@ -147,7 +147,7 @@ export function TuitionCard({
               href={resolvedDetailsHref}
               className="inline-flex h-10 items-center justify-center rounded-lg border border-input bg-background px-4 text-sm font-medium transition-colors hover:bg-accent"
             >
-              Details
+              View Details
             </Link>
           ) : null}
           {applyAction ?? (

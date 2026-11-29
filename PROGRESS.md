@@ -3,6 +3,42 @@
 > Newest entries first. Every task updates this file with **Completed**, **Remaining**, and
 > **Blockers / decisions**. See `AGENT.md` for the full blueprint.
 
+## 2026-11-29 — Public tuition details navigation
+
+**Completed**
+
+- Added the public dynamic details route `src/app/(root)/tuitions/[id]/page.tsx`. It loads
+  the selected tuition with the existing `getPublicTuitionById()` API, calls `notFound()`
+  for invalid/unavailable ids, and shows banner, subject/mode, title, description, class,
+  schedule, location, tutor, posted date, application count, and monthly fee.
+- Reused `PublicApplyAction` for the details-page CTA. Guests are sent to
+  `/sign-in?next=/tuitions/{id}`; tutors/admins see a disabled “Students only” state; only
+  authenticated students get the apply dialog.
+- Added an optional `redirectTo` prop to `PublicApplyAction` so sign-in returns to the
+  selected tuition instead of the catalog root.
+- Fixed the Home “Featured Tuitions” Details button
+  (`src/components/shared/featured-tutions.tsx`) to link to `/tuitions/{id}` instead of a
+  title search.
+- Public Browse Tuitions cards (`src/app/(root)/tuitions/page.tsx`) now render a
+  “View Details” link to `/tuitions/{id}` alongside the Apply action; the shared
+  `TuitionCard` label was updated to “View Details”.
+- Normalised `applicationsCount` in `src/lib/action.ts` so the details page can show it.
+- Verification: `npx tsc --noEmit`, `npm run lint` (warnings only), and `npm run build`
+  pass.
+
+**Remaining**
+
+- The older student-dashboard detail route
+  (`/dashboard/student/browse-tuitions/[id]`) is still separate; it can be pointed at the
+  new public route later if a single detail implementation is preferred.
+- The public details page intentionally omits the bookmark control because
+  `SavedTuitionsProvider` only wraps the student dashboard.
+
+**Blockers / decisions**
+
+- None. Public details remain read-only for guests and non-students; the backend still
+  enforces student-only applications.
+
 ## 2026-11-29 — Home page audit against §10.2
 
 **Completed**

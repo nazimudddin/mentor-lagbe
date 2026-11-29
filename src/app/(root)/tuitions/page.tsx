@@ -257,7 +257,7 @@ export default async function PublicTuitionsPage({
                 <TuitionCard
                   key={tuition.id}
                   tuition={tuition}
-                  detailsHref={null}
+                  detailsHref={`/tuitions/${tuition.id}`}
                   applyAction={
                     <PublicApplyAction
                       tuitionId={tuition.id}

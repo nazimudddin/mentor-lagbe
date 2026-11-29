@@ -220,6 +220,7 @@ function normalizeTuition(raw: RawTuition): Tuition {
     location: raw.location,
     createdAt: raw.createdAt,
     updatedAt: raw.updatedAt,
+    applicationsCount: Number(raw.applicationsCount) || 0,
   };
 }
 

@@ -112,7 +112,7 @@ export default async function FeaturedTuitionsSection() {
                     </div>
 
                     <Link
-                      href={`/tuitions?q=${encodeURIComponent(tuition.title)}`}
+                      href={`/tuitions/${tuition.id}`}
                       className="inline-flex items-center justify-center rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700"
                     >
                       View Details
