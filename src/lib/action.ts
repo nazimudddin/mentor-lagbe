@@ -273,6 +273,28 @@ export const getApprovedTuitions = async (
         tuition.isActive
     );
 };
+export type PublicStats = {
+  approvedTuitions: number;
+  tutors: number;
+  students: number;
+  successfulMatches: number;
+};
+
+// Public home-page counters. No user-identifying data is returned.
+export const getPublicStats = async (): Promise<PublicStats> => {
+  const res = await fetch(`${API_URL}/stats/public`, {
+    cache: "no-store",
+  });
+
+  if (!res.ok) {
+    throw new Error(
+      await readErrorMessage(res, "Failed to load platform statistics.")
+    );
+  }
+
+  return res.json();
+};
+
 export const getMyTuitions = async (): Promise<Tuition[]> => {
   const res = await fetch(`${API_URL}/tuitions/mine`, {
     credentials: "include",

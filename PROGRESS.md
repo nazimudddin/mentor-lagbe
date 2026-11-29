@@ -3,6 +3,67 @@
 > Newest entries first. Every task updates this file with **Completed**, **Remaining**, and
 > **Blockers / decisions**. See `AGENT.md` for the full blueprint.
 
+## 2026-11-29 — Home page audit against §10.2
+
+**Completed**
+
+- Audited every Home section against `AGENTS.md` §10.2 and fixed only what was missing,
+  incorrect, or incomplete. Existing visual design and working behavior were preserved.
+- **Hero** (`src/components/shared/Hero-Banner.tsx`): search now sends `q` (the parameter
+  the browse page reads) instead of the ignored `search` key; accepts an optional live
+  `stats` prop so "Verified Tutors" / "Students" match the stats strip instead of showing
+  hardcoded marketing numbers.
+- **Latest tuitions** (`src/components/shared/featured-tutions.tsx`): now uses
+  `getApprovedTuitions()`, filters active/approved posts, sorts newest-first, renders
+  exactly six uniform cards (fixed image ratio, two-line title clamp, `৳` fee, consistent
+  badges), and links "View Details" to the working `/tuitions?q=<title>` catalog search
+  because no public `/tuitions/[id]` route exists yet.
+- **Free vs Pro** (`src/components/shared/subcriptions.tsx`): kept the existing tabbed
+  pricing design; replaced the broken session handling with `authClient.useSession()`,
+  swapped dead toast calls for `sonner`, wired the upgrade CTA to `createProCheckout`, and
+  removed unstyled DaisyUI classes. Added a link to `/pricing`.
+- **Top subjects** (`src/components/shared/top-subjects.tsx`, new): live subject counts
+  from approved tuitions, icon per subject, links to the filtered catalog, static fallback
+  list when the API is unavailable.
+- **Stats strip** (`src/components/shared/stats.tsx`, new): approved tuitions, verified
+  tutors, students, and successful matches from the new public endpoint; accepts an
+  optional `stats` prop so the page fetches the numbers once and shares them with the Hero.
+- **Testimonials** (`src/components/shared/testimonials.tsx`, new): three static quotes
+  with names and roles, as allowed by §10.2.
+- **Composition/metadata** (`src/app/(root)/page.tsx`): renders all seven required sections
+  in the specified order, awaits `getPublicStats()` once with a safe empty fallback, passes
+  the result to the Hero and stats strip, and overrides the default "Create Next App"
+  metadata for `/`.
+- **Backend** (`mentorLagbe-server/index.js`): added public `GET /stats/public`
+  (approved tuition/tutor/student/successful-match counts, no personal data) and made
+  tuition search match `title` **or** `subject`, matching §10.3.
+- **Shared data** (`src/lib/action.ts`): added the `PublicStats` type and
+  `getPublicStats()` fetch helper.
+
+**Verification**
+
+- `npx tsc --noEmit --incremental false` passes.
+- Targeted `npx eslint` passes with no errors; only pre-existing `<img>` warnings remain.
+- `npm run build` passes (31/31 pages).
+- `node --check mentorLagbe-server/index.js` passes.
+- Live `curl http://localhost:3000/` renders all seven sections; Hero and stats strip agree
+  on the same live counts (5 approved tuitions, 1 tutor, 1 student, 0 matches at test time).
+
+**Remaining**
+
+- Add a public `/tuitions/[id]` detail route; home cards currently deep-link to the
+  catalog search as a working interim.
+- The pre-existing tutor-profile `react-hooks/set-state-in-effect` lint error still fails
+  full `npm run lint`.
+- Navbar/Footer still contain DaisyUI classes and some dead links; intentionally left
+  untouched because they are outside the Home page section scope.
+
+**Blockers / decisions**
+
+- Stats are live rather than hardcoded so the Hero and stats strip cannot contradict each
+  other; when the API is unreachable both fall back to zeros/static copy.
+- Home cards link to `/tuitions?q=<title>` until a public detail route exists.
+
 ## 2026-11-28 — JWT auth, role middleware, Next.js API proxy
 
 **Completed**

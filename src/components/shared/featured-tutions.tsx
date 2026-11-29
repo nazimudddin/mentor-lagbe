@@ -1,47 +1,14 @@
 import Link from "next/link";
 import { BookOpen, GraduationCap, Laptop, MapPin, UserCheck, ArrowRight } from "lucide-react";
-import { getAllTuitions } from "@/lib/action";
-
-interface TuitionItem {
-  _id?: string;
-  id?: string;
-  title: string;
-  subject: string;
-  classLevel: string;
-  mode?: "Online" | "Offline" | string;
-  tuitionMode?: string;
-  monthlyFee?: number;
-  salary?: number;
-  tutorName?: string;
-  bannerImage?: string;
-  approvalStatus?: string;
-  status?: string;
-  isActive?: boolean;
-}
+import { getApprovedTuitions, type Tuition } from "@/lib/action";
 
 export default async function FeaturedTuitionsSection() {
-  let featuredTuitions: TuitionItem[] = [];
+  let featuredTuitions: Tuition[] = [];
 
   try {
-    const data = await getAllTuitions();
-    const list: TuitionItem[] = Array.isArray(data)
-      ? data
-      : Array.isArray(data?.tuitions)
-      ? data.tuitions
-      : Array.isArray(data?.data)
-      ? data.data
-      : [];
-
-    featuredTuitions = list
-      .filter((item) => {
-        const active = item.isActive === true;
-        const approved =
-          !item.approvalStatus || item.approvalStatus.toLowerCase() === "approved";
-        return active && approved;
-      })
-      .slice(-6)
-      .reverse()
-      .slice(0, 6);
+    // The public API returns approved, active tuitions newest-first.
+    const data = await getApprovedTuitions();
+    featuredTuitions = data.slice(0, 6);
   } catch {
     featuredTuitions = [];
   }
@@ -74,14 +41,13 @@ export default async function FeaturedTuitionsSection() {
           </div>
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {featuredTuitions.map((tuition, idx) => {
-              const id = tuition._id || tuition.id || String(idx);
-              const mode = tuition.mode || tuition.tuitionMode || "Online";
-              const fee = tuition.monthlyFee ?? tuition.salary ?? 0;
+            {featuredTuitions.map((tuition) => {
+              const mode = tuition.mode || "Online";
+              const fee = tuition.monthlyFee ?? 0;
 
               return (
                 <div
-                  key={id}
+                  key={tuition.id}
                   className="flex h-full flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-indigo-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
                 >
                   <div className="space-y-4">
@@ -106,7 +72,7 @@ export default async function FeaturedTuitionsSection() {
                       </span>
                     </div>
 
-                    <h3 className="line-clamp-2 text-lg font-semibold text-slate-900 dark:text-white">
+                    <h3 className="line-clamp-2 min-h-14 text-lg font-semibold text-slate-900 dark:text-white">
                       {tuition.title}
                     </h3>
 
@@ -138,12 +104,15 @@ export default async function FeaturedTuitionsSection() {
                         Monthly Fee
                       </span>
                       <span className="text-base font-bold text-slate-900 dark:text-white">
-                        {fee}
+                        ৳{Number(fee).toLocaleString()}
+                        <span className="ml-1 text-xs font-normal text-slate-500 dark:text-slate-400">
+                          /month
+                        </span>
                       </span>
                     </div>
 
                     <Link
-                      href={`/tuitions/${id}`}
+                      href={`/tuitions?q=${encodeURIComponent(tuition.title)}`}
                       className="inline-flex items-center justify-center rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700"
                     >
                       View Details

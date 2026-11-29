@@ -5,7 +5,12 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Search, CheckCircle2, Users, BookOpen, ShieldCheck, ArrowRight } from "lucide-react";
 
-export default function HeroSection() {
+type HeroStats = {
+  tutors: number;
+  students: number;
+};
+
+export default function HeroSection({ stats }: { stats?: HeroStats }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [mode, setMode] = useState("");
@@ -13,7 +18,7 @@ export default function HeroSection() {
   const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const params = new URLSearchParams();
-    if (query.trim()) params.set("search", query.trim());
+    if (query.trim()) params.set("q", query.trim());
     if (mode) params.set("mode", mode);
     const qs = params.toString();
     router.push(qs ? `/tuitions?${qs}` : "/tuitions");
@@ -122,7 +127,9 @@ export default function HeroSection() {
                     <Users className="h-5 w-5" />
                   </div>
                   <div>
-                    <p className="text-lg font-bold text-slate-900 dark:text-white">500+</p>
+                    <p className="text-lg font-bold text-slate-900 dark:text-white">
+                      {stats ? stats.tutors.toLocaleString() : "500+"}
+                    </p>
                     <p className="text-xs text-slate-500 dark:text-slate-400">Verified Tutors</p>
                   </div>
                 </div>
@@ -132,8 +139,10 @@ export default function HeroSection() {
                     <BookOpen className="h-5 w-5" />
                   </div>
                   <div>
-                    <p className="text-lg font-bold text-slate-900 dark:text-white">1,200+</p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">Active Enrollments</p>
+                    <p className="text-lg font-bold text-slate-900 dark:text-white">
+                      {stats ? stats.students.toLocaleString() : "1,200+"}
+                    </p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">Students</p>
                   </div>
                 </div>
               </div>
