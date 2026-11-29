@@ -36,43 +36,56 @@ export default function SignUpForm({
   ...props
 }: SignUpFormProps) {
   const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     const formData = new FormData(e.currentTarget);
-
     const userData = Object.fromEntries(formData.entries());
-console.log(userData.role)
+
     try {
       setIsLoading(true);
+      setErrorMessage("");
 
       const { data, error } = await signUp.email({
         name: userData.name as string,
         email: userData.email as string,
         password: userData.password as string,
         role: userData.role as "student" | "tutor",
-        callbackURL:"/"
+        callbackURL: "/",
       } as SignUpPayload);
 
       if (error) {
-        console.log(error.message);
+        setErrorMessage(error.message || "Registration failed.");
         return;
       }
 
       console.log("Registration successful:", data);
-      console.log("Selected role:", userData.role);
+
+      // Redirect to Home page after successful signup
+      window.location.assign("/");
     } catch (error) {
-      console.log("Registration error:", error);
+      console.error("Registration error:", error);
+      setErrorMessage("Something went wrong. Please try again.");
     } finally {
       setIsLoading(false);
     }
   };
-  const signupbygoogle =async ()=>{
-    await signIn.social({
-      provider:"google"
-    })
-  }
+
+  const signupbygoogle = async () => {
+    try {
+      setErrorMessage("");
+
+      await signIn.social({
+        provider: "google",
+        callbackURL: "/",
+      });
+    } catch (error) {
+      console.error("Google signup error:", error);
+      setErrorMessage("Google signup failed. Please try again.");
+    }
+  };
 
   return (
     <div
@@ -96,10 +109,9 @@ console.log(userData.role)
         <CardContent>
           <form onSubmit={handleSubmit}>
             <FieldGroup>
-              {/* Social Login */}
               <Field>
                 <Button
-                onClick={signupbygoogle}
+                  onClick={signupbygoogle}
                   variant="outline"
                   type="button"
                   className="w-full"
@@ -114,7 +126,6 @@ console.log(userData.role)
                       fill="currentColor"
                     />
                   </svg>
-
                   Continue with Google
                 </Button>
               </Field>
@@ -123,12 +134,10 @@ console.log(userData.role)
                 Or continue with email
               </FieldSeparator>
 
-              {/* Name */}
               <Field>
                 <FieldLabel htmlFor="name">
                   Full Name
                 </FieldLabel>
-
                 <Input
                   id="name"
                   name="name"
@@ -138,12 +147,10 @@ console.log(userData.role)
                 />
               </Field>
 
-              {/* Email */}
               <Field>
                 <FieldLabel htmlFor="email">
                   Email
                 </FieldLabel>
-
                 <Input
                   id="email"
                   name="email"
@@ -153,12 +160,10 @@ console.log(userData.role)
                 />
               </Field>
 
-              {/* Password */}
               <Field>
                 <FieldLabel htmlFor="password">
                   Password
                 </FieldLabel>
-
                 <Input
                   id="password"
                   name="password"
@@ -169,7 +174,6 @@ console.log(userData.role)
                 />
               </Field>
 
-              {/* Role */}
               <Field>
                 <FieldLabel htmlFor="role">
                   Select Your Role
@@ -185,18 +189,17 @@ console.log(userData.role)
                   <option value="" disabled>
                     Choose your role
                   </option>
-
-                  <option value="student">
-                    Student
-                  </option>
-
-                  <option value="tutor">
-                    Tutor
-                  </option>
+                  <option value="student">Student</option>
+                  <option value="tutor">Tutor</option>
                 </select>
               </Field>
 
-              {/* Submit */}
+              {errorMessage && (
+                <p className="text-sm text-red-500">
+                  {errorMessage}
+                </p>
+              )}
+
               <Field>
                 <Button
                   type="submit"
@@ -221,7 +224,6 @@ console.log(userData.role)
         </CardContent>
       </Card>
 
-      {/* Terms */}
       <FieldDescription className="px-6 text-center">
         By continuing, you agree to our{" "}
         <Link href="/terms" className="underline underline-offset-4">
